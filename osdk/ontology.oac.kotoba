@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-7223
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.machinistisco7223.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-7223")
+  (:iri-base "https://itonami.cloud/ns/machinist-isco-7223#")
+
+  (class :machinist-isco-7223/MachinistCrew
+    (:extends [:kotoba/Resource])
+    (:implements [:machinist-isco-7223/DomainGovernedArtifact])
+    (:primary-key :machinist-isco-7223/entityId)
+    (:required [:machinist-isco-7223/entityId :machinist-isco-7223/crewName :machinist-isco-7223/memberCount :machinist-isco-7223/activeStatus :machinist-isco-7223/lastRosterUpdate])
+    (:invariant "A WorkshopSchedule may only be approved when all linked MachineToolTasks have estimatedDurationMinutes within the crew's available shift hou")
+    (:meaning "Hard invariant gate that blocks any schedule commit violating physics or safety constraints"))
+
+  (class :machinist-isco-7223/MachineToolTask
+    (:extends [:kotoba/Resource])
+    (:implements [:machinist-isco-7223/DomainGovernedArtifact])
+    (:primary-key :machinist-isco-7223/entityId)
+    (:required [:machinist-isco-7223/entityId :machinist-isco-7223/taskDescription :machinist-isco-7223/estimatedDurationMinutes :machinist-isco-7223/priorityLevel :machinist-isco-7223/completionTimestamp])
+    (:invariant "The actor transitions :intake -> :advise -> :govern -> :decide -> :commit only when governorApproved is true; otherwise it routes to :reques")
+    (:meaning "Langgraph state-graph orchestrator following the itonami actor pattern ADR-2607121000"))
+
+  (class :machinist-isco-7223/WorkshopSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:machinist-isco-7223/DomainGovernedArtifact])
+    (:primary-key :machinist-isco-7223/entityId)
+    (:required [:machinist-isco-7223/entityId :machinist-isco-7223/scheduleDate :machinist-isco-7223/totalPlannedHours :machinist-isco-7223/governorApproved :machinist-isco-7223/lastModified])
+    (:invariant "Every SupplyOrder linked to a MachineToolTask must have a deliveryTimestamp before the task's completionTimestamp, or the task must be flagg")
+    (:meaning "Append-only audit trail linking supply orders to machine tool tasks"))
+
+  (class :machinist-isco-7223/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:machinist-isco-7223/DomainGovernedArtifact])
+    (:primary-key :machinist-isco-7223/entityId)
+    (:required [:machinist-isco-7223/entityId :machinist-isco-7223/orderReference :machinist-isco-7223/quantityOrdered :machinist-isco-7223/unitCost :machinist-isco-7223/deliveryTimestamp])
+    (:invariant "A ToolingRecord with calibrationDue in the past or retiredStatus true must not be linked to any active MachineToolTask.")
+    (:meaning "Monitors tooling records and triggers retirement actions when calibration or life thresholds are breached"))
+
+  (class :machinist-isco-7223/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:machinist-isco-7223/DomainGovernedArtifact])
+    (:primary-key :machinist-isco-7223/entityId)
+    (:required [:machinist-isco-7223/entityId :machinist-isco-7223/decisionOutcome :machinist-isco-7223/invariantTrigger :machinist-isco-7223/decisionTimestamp :machinist-isco-7223/humanApprovalRequired])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit-ledger entry recording a MachinistGovernor approve, hold, or escalate decision."))
+
+  (class :machinist-isco-7223/ToolingRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:machinist-isco-7223/DomainGovernedArtifact])
+    (:primary-key :machinist-isco-7223/entityId)
+    (:required [:machinist-isco-7223/entityId :machinist-isco-7223/toolIdentifier :machinist-isco-7223/remainingLifePercent :machinist-isco-7223/calibrationDue :machinist-isco-7223/retiredStatus])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A physical cutting tool or workpiece holder tracked through its lifecycle in the machine shop."))
+
+  (relation :machinist-isco-7223/crewAssignedTasks
+    (:from :machinist-isco-7223/MachinistCrew)
+    (:to :machinist-isco-7223/MachineToolTask)
+    (:foreign-key :machinist-isco-7223/entityId))
+
+  (relation :machinist-isco-7223/scheduleContainsTask
+    (:from :machinist-isco-7223/WorkshopSchedule)
+    (:to :machinist-isco-7223/MachineToolTask)
+    (:foreign-key :machinist-isco-7223/entityId))
+
+  (relation :machinist-isco-7223/taskRequiresSupply
+    (:from :machinist-isco-7223/MachineToolTask)
+    (:to :machinist-isco-7223/SupplyOrder)
+    (:foreign-key :machinist-isco-7223/entityId))
+
+  (relation :machinist-isco-7223/governorDecidedOnSchedule
+    (:from :machinist-isco-7223/GovernorDecision)
+    (:to :machinist-isco-7223/WorkshopSchedule)
+    (:foreign-key :machinist-isco-7223/entityId))
+
+  (relation :machinist-isco-7223/toolUsedInTask
+    (:from :machinist-isco-7223/ToolingRecord)
+    (:to :machinist-isco-7223/MachineToolTask)
+    (:foreign-key :machinist-isco-7223/entityId))
+
+  (action :machinist-isco-7223/approve-workshop-schedule
+    (:target :machinist-isco-7223/WorkshopSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a MachinistGovernor approval for a workshop schedule, setting governorApproved to true and writing a GovernorDecision audit entry."))
+
+  (action :machinist-isco-7223/hold-schedule-for-review
+    (:target :machinist-isco-7223/WorkshopSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Places a workshop schedule on hold when a hard physics invariant is violated, requiring human-in-the-loop escalation."))
+
+  (action :machinist-isco-7223/assign-task-to-crew
+    (:target :machinist-isco-7223/MachineToolTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Links a machine tool task to a machinist crew and updates the task's priority and assignment state."))
+
+  (action :machinist-isco-7223/log-supply-delivery
+    (:target :machinist-isco-7223/SupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the actual delivery timestamp for a supply order and marks it as fulfilled."))
+
+  (action :machinist-isco-7223/retire-tooling-record
+    (:target :machinist-isco-7223/ToolingRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a tooling record as retired when it reaches end-of-life or fails calibration."))
+
+)
