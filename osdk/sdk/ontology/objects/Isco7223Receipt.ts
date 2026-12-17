@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MachineToolTask } from './MachineToolTask.js';
+import type { Isco7223SchemeEntry } from './Isco7223SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,31 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ToolingRecord {
+export namespace Isco7223Receipt {
   export type PropertyKeys =
-    | 'calibrationDue'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'remainingLifePercent'
-    | 'retiredStatus'
-    | 'toolIdentifier'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly usedInTasks: MachineToolTask.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco7223SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CalibrationDue'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly calibrationDue: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,12 +58,6 @@ export namespace ToolingRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +70,39 @@ export namespace ToolingRecord {
     /**
      *   property status: active
      *
-     *   display name: 'RemainingLifePercent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly remainingLifePercent: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetiredStatus'
+     *   display name: 'ReceiptId'
      */
-    readonly retiredStatus: $PropType['boolean'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ToolIdentifier'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly toolIdentifier: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,38 +115,44 @@ export namespace ToolingRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ToolingRecord, ToolingRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco7223Receipt, Isco7223Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ToolingRecord.Props = keyof ToolingRecord.Props,
-  > = $Osdk.Instance<ToolingRecord, OPTIONS, K>;
+    K extends keyof Isco7223Receipt.Props = keyof Isco7223Receipt.Props,
+  > = $Osdk.Instance<Isco7223Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ToolingRecord.Props = keyof ToolingRecord.Props,
+    K extends keyof Isco7223Receipt.Props = keyof Isco7223Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ToolingRecord extends $ObjectTypeDefinition {
+export interface Isco7223Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ToolingRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco7223Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ToolingRecord.ObjectSet;
-    props: ToolingRecord.Props;
-    linksType: ToolingRecord.Links;
-    strictProps: ToolingRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ToolingRecord';
-    description: 'A physical cutting tool or workpiece holder tracked through its lifecycle in the machine shop.';
-    displayName: 'Tooling Record';
+    objectSet: Isco7223Receipt.ObjectSet;
+    props: Isco7223Receipt.Props;
+    linksType: Isco7223Receipt.Links;
+    strictProps: Isco7223Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco7223Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-7223.';
+    displayName: 'ISCO-7223 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,24 +160,24 @@ export interface ToolingRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      usedInTasks: $ObjectMetadata.Link<MachineToolTask, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco7223SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CalibrationDue'
+       *   display name: 'CanonicalTargetId'
        */
-      calibrationDue: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,12 +193,6 @@ export interface ToolingRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +205,39 @@ export interface ToolingRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RemainingLifePercent'
+       *   display name: 'OntologyVerificationState'
        */
-      remainingLifePercent: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetiredStatus'
+       *   display name: 'ReceiptId'
        */
-      retiredStatus: $PropertyDef<'boolean', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ToolIdentifier'
+       *   display name: 'RepositoryAnchorId'
        */
-      toolIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,22 +250,28 @@ export interface ToolingRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ToolingRecord';
+    rid: 'ri.Isco7223Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ToolingRecord = {
+export const Isco7223Receipt = {
   type: 'object',
-  apiName: 'ToolingRecord',
+  apiName: 'Isco7223Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ToolingRecord',
+    rid: 'ri.Isco7223Receipt',
   },
-} satisfies ToolingRecord & { internalDoNotUseMetadata: { rid: string } } as ToolingRecord;
+} satisfies Isco7223Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco7223Receipt;
