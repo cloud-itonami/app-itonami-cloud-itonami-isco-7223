@@ -1,5 +1,3 @@
-export { approveWorkshopSchedule } from './actions/approveWorkshopSchedule.js';
-export { assignTaskToCrew } from './actions/assignTaskToCrew.js';
-export { holdScheduleForReview } from './actions/holdScheduleForReview.js';
-export { logSupplyDelivery } from './actions/logSupplyDelivery.js';
-export { retireToolingRecord } from './actions/retireToolingRecord.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
